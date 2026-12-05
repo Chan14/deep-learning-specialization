@@ -107,8 +107,8 @@ Topics the specialization doesn't teach.
 ```
 deep-learning-specialization/
 ├── pyproject.toml          # package metadata, dependencies, pytest and ruff config
-├── requirements.txt        # exact pinned snapshot of dl-spec-env
-├── .python-version         # pinned interpreter (3.12)
+├── uv.lock                 # exact pinned snapshot of the environment
+├── .python-version         # pinned interpreter (3.12), read by uv
 ├── course1_neural_networks_and_deep_learning/
 │   ├── certificate/
 │   └── w1_.../ w2_.../ w3_.../ w4_.../    # one folder per week
@@ -142,38 +142,41 @@ deep-learning-specialization/
    `from dlspec.<module> import ...`, and never use `sys.path` hacks.
 4. Scripts find their files with `Path(__file__).resolve().parent`, so they
    work from any working directory.
-5. Course datasets (`*.h5`, `*.mat`) and videos stay on my machine. They are
-   gitignored, so a fresh clone needs them copied in from Coursera.
+5. Course datasets (`*.h5`, `*.mat`) are committed, so a fresh clone can rerun
+   every assignment. Course videos (`*.mp4`) stay on my machine and are gitignored.
 6. Any folder named `untracked/`, at any depth, is ignored by git.
 
 ### Setup
 
-The environment is the pyenv virtualenv `dl-spec-env` (Python 3.12).
+The environment is managed by [uv](https://docs.astral.sh/uv/): a `.venv` in the
+repo root (prompt name `dl-spec-env`, Python 3.12).
 
 One time, from the repo root:
 
 ```bash
-pyenv activate dl-spec-env
-pip install -e ".[dev]"            # editable install of dlspec + dev tools
-nbstripout --install               # strip notebook outputs on commit; local files keep them
-pytest                             # expect all tests to pass
+uv sync                            # creates .venv, installs dlspec (editable) + dev tools
+uv run pytest                      # expect all tests to pass
 ```
 
-To rebuild the exact environment on a new machine:
-`pip install -r requirements.txt && pip install -e . --no-deps`.
-After changing the environment, refresh the snapshot with
-`pip freeze --exclude-editable > requirements.txt`.
+Notebook outputs are stripped on commit by a global nbstripout git filter
+(`uv tool install nbstripout && nbstripout --install --global`); local files keep them.
+
+`uv.lock` pins every package exactly, so `uv sync` rebuilds the same environment
+on any machine. Add or remove packages with `uv add <pkg>` / `uv add --dev <pkg>` /
+`uv remove <pkg>`, which update `pyproject.toml` and `uv.lock` together.
 
 ### Everyday commands
 
 ```bash
-pyenv activate dl-spec-env                       # once per terminal
-pytest                                           # run all tests
-pytest tests/gd_variants/test_trainer.py         # run one module's tests
-python -m dlspec.gd_variants.grad_check          # print the gradient check table
-python course2_improving_deep_neural_networks/w2_optimization_algorithms/my_code/momentum_as_ewa_of_gradients.py
-ruff check src tests                             # lint my package
+uv run pytest                                    # run all tests
+uv run pytest tests/gd_variants/test_trainer.py  # run one module's tests
+uv run python -m dlspec.gd_variants.grad_check   # print the gradient check table
+uv run python course2_improving_deep_neural_networks/w2_optimization_algorithms/my_code/momentum_as_ewa_of_gradients.py
+uv run ruff check src tests                      # lint my package
 ```
+
+`uv run` always uses the repo's `.venv`; activating it (`source .venv/bin/activate`)
+is optional.
 
 ### Where new work goes
 

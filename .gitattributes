@@ -1,4 +1,6 @@
 # Strip notebook outputs on commit (local files keep their outputs).
-# Active once `nbstripout --install` has been run in this clone.
+# Active through the global nbstripout filter
+# (`uv tool install nbstripout && nbstripout --install --global`).
+# To keep one notebook's outputs, set "keep_output": true in its metadata.
 *.ipynb filter=nbstripout
 *.ipynb diff=ipynb
